@@ -1,0 +1,36 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: cs425-swe-202508-elibrary
+      MYSQL_USER: cs425-swe-202508-elibrary-sys
+      MYSQL_PASSWORD: test1234
+      MYSQL_ROOT_PASSWORD: rootpass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - elibrary-app-network
+
+  elibrary-webapp:
+    build: .
+    container_name: elibrary-webapp
+    depends_on:
+      - mysql
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: mysql
+      DB_NAME: cs425-swe-202508-elibrary
+      DB_USERNAME: cs425-swe-202508-elibrary-sys
+      DB_PASSWORD: test1234
+    networks:
+      - elibrary-app-network
+
+volumes:
+  mysql-data:  # Define the named volume for MySQL data persistence
+
+networks:
+  elibrary-app-network:
+    driver: bridge # Creates a user-defined bridge network
